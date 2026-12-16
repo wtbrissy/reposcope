@@ -1,0 +1,8 @@
+{
+  "no_cycles": true,
+  "max_fan_out": 5,
+  "forbidden_imports": [
+    {"source":"warehouse.domain.*","target":"warehouse.services.*","reason":"Domain layer must not depend on orchestration"},
+    {"source":"warehouse.storage.*","target":"warehouse.api.*","reason":"Storage layer must not import delivery layer"}
+  ]
+}

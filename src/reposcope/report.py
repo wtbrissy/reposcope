@@ -28,7 +28,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#23354c}code{font-size:13px;ov
 <section><h2>Module inspector</h2><p id="detail">Select a module.</p><div id="deps"></div></section></div>
 <section style="margin-top:14px"><h2>Module inventory</h2><input id="filter" placeholder="Filter module name or path" aria-label="Filter modules">
 <table><thead><tr><th>Module</th><th>LOC</th><th>Fan-in</th><th>Fan-out</th></tr></thead><tbody id="rows"></tbody></table></section>
-<section style="margin-top:14px"><h2>Cycle and parse diagnostics</h2><div id="diagnostics"></div></section></main>
+<section style="margin-top:14px"><h2>Cycle and parse diagnostics</h2><div id="diagnostics"></div></section><section style="margin-top:14px"><h2>Architecture policy and change set</h2><div id="policy"></div></section></main>
 <script id="report" type="application/json">""" + data + """</script><script>
 const d=JSON.parse(document.getElementById('report').textContent), ns='http://www.w3.org/2000/svg';
 const E=(tag,text,parent)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(parent)parent.append(x);return x};
@@ -38,8 +38,9 @@ const svg=document.getElementById('map'),rows=document.getElementById('rows'),de
 const byName=new Map(d.modules.map(m=>[m.module,m]));let selected=null;
 const displayed=d.modules.slice().sort((a,b)=>(b.fan_in+b.fan_out)-(a.fan_in+a.fan_out)||a.module.localeCompare(b.module)).slice(0,100);
 const xy=new Map();displayed.forEach((m,i)=>{const a=2*Math.PI*i/Math.max(1,displayed.length);const r=displayed.length===1?0:Math.min(185,45+displayed.length*4);xy.set(m.module,[380+1.7*r*Math.cos(a),235+r*Math.sin(a)])});
+const defs=S('defs',{}),marker=S('marker',{id:'arrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});marker.append(S('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#69aefc'}));defs.append(marker);svg.append(defs);
 const edges=[];for(const e of d.edges){if(!xy.has(e.source)||!xy.has(e.target))continue;const [x1,y1]=xy.get(e.source),[x2,y2]=xy.get(e.target);
-const line=S('line',{x1,y1,x2,y2,class:'edge'});svg.append(line);edges.push([e,line])}
+const dist=Math.hypot(x2-x1,y2-y1)||1, pad=15;const line=S('line',{x1,y1,x2:x2-(x2-x1)*pad/dist,y2:y2-(y2-y1)*pad/dist,class:'edge','marker-end':'url(#arrow)'});svg.append(line);edges.push([e,line])}
 const nodes=[];for(const m of displayed){const [cx,cy]=xy.get(m.module);const circle=S('circle',{cx,cy,r:Math.min(13,6+Math.sqrt(m.fan_in+m.fan_out)),fill:'#69aefc',class:'node',tabindex:0,role:'button','aria-label':m.module});const title=S('title',{});title.textContent=m.module;circle.append(title);svg.append(circle);
 circle.addEventListener('click',()=>select(m.module));circle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(m.module)}});nodes.push([m,circle]);
 if(displayed.length<=20){const txt=S('text',{x:cx+10,y:cy-8,fill:'#e7eef9','font-size':10});txt.textContent=m.module.split('.').pop();svg.append(txt)}}
@@ -57,4 +58,7 @@ document.getElementById('filter').addEventListener('input',refresh);refresh();
 const diagnostic=document.getElementById('diagnostics');if(!d.cycles.length&&!d.warnings.length)E('p','No cycles or parse warnings found.',diagnostic);
 for(const cycle of d.cycles)E('p','Cyclic component: '+cycle.join(' ↔ '),diagnostic);
 for(const warning of d.warnings)E('p',warning.path+': '+warning.warning,diagnostic);
+const policy=document.getElementById('policy');if(d.policy){E('h3',d.policy.passed?'Policy passed':'Policy failed',policy);for(const violation of d.policy.violations)E('p',JSON.stringify(violation),policy)}else E('p','No architecture policy was supplied.',policy);
+if(d.comparison){E('h3','Compared with baseline',policy);for(const [key,items] of Object.entries(d.comparison))E('p',key.replaceAll('_',' ')+': '+items.length,policy)}
+if(d.impact)select(d.impact.changed);
 </script></body></html>"""

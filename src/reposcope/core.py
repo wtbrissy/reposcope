@@ -66,17 +66,23 @@ def _components(graph):
     return sorted(components)
 
 
-def analyze(directory):
+def analyze(directory, exclude=(), max_modules=10000):
     root = Path(directory).resolve()
     if not root.is_dir():
         raise ValueError("Directory does not exist")
+    if max_modules < 1:
+        raise ValueError('max_modules must be positive')
+    from fnmatch import fnmatchcase
     paths = []
     for path in sorted(root.rglob("*.py")):
         if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root):
             continue
-        if EXCLUDED & set(path.relative_to(root).parts):
+        if EXCLUDED & set(path.relative_to(root).parts) or any(
+                fnmatchcase(path.relative_to(root).as_posix(), pattern) for pattern in exclude):
             continue
         paths.append(path)
+        if len(paths) > max_modules:
+            raise ValueError(f'Module scan exceeds limit of {max_modules}')
     modules = {}
     warnings = []
     for path in paths:

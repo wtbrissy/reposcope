@@ -4,6 +4,12 @@
 
 [![CI](https://github.com/wtbrissy/reposcope/actions/workflows/ci.yml/badge.svg)](https://github.com/wtbrissy/reposcope/actions/workflows/ci.yml)
 
+![Actual generated dashboard](docs/demo/screenshot.png)
+
+**[Download the interactive or standalone demo and packages from Releases](https://github.com/wtbrissy/reposcope/releases/latest).**
+
+
+
 RepoScope generates a static Python dependency graph, an interactive offline report, circular-dependency diagnostics and upstream change-impact paths. It never imports or executes the project being scanned.
 
 ## Quick start
@@ -36,10 +42,21 @@ When validation changes, the sample identifies repository, service, and API modu
 
 Static edges do not prove runtime execution or breakage. Dynamic imports and nonstandard module resolution are not guaranteed to be detected. [Architecture and limitations](docs/ARCHITECTURE.md).
 
+## v0.2: Architecture rules and change impact in CI
+
+```bash
+reposcope demo_code --policy demo_code/policy.json --changed warehouse.domain.validation --html report.html
+reposcope demo_code --baseline baseline.json --fail-on-cycles --fail-on-warnings
+```
+
+JSON policy supports forbidden module-glob imports, cycle rejection and fan-out limits. Add `--exclude` glob arguments or `--max-modules` to bound scans. Violations exit 1; invalid inputs exit 2. Snapshot comparison reports new/removed modules and edges plus new/resolved cyclic components.
+
+The offline demo is generated from an original warehouse application fixture; select graph nodes and search the module table. Rebuild with `python docs/demo/build.py`.
+
 ## Development
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-MIT licensed; experimental v0.1.
+MIT licensed; v0.2 · limited-scope open-source release.

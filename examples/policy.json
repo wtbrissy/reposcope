@@ -1,0 +1,8 @@
+{
+  "no_cycles": true,
+  "max_fan_out": 5,
+  "forbidden_imports": [
+    {"source": "sample_app.repository*", "target": "sample_app.api*", "reason":"Persistence may not access delivery layer"},
+    {"source": "sample_app.validation*", "target": "sample_app.service*", "reason":"Validation must not depend on orchestration"}
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "modules": [
+    {
+      "module": "warehouse",
+      "path": "warehouse/__init__.py",
+      "lines": 0,
+      "functions": 0,
+      "classes": 0,
+      "fan_out": 0,
+      "fan_in": 0,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.api",
+      "path": "warehouse/api/__init__.py",
+      "lines": 0,
+      "functions": 0,
+      "classes": 0,
+      "fan_out": 0,
+      "fan_in": 0,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.api.handlers",
+      "path": "warehouse/api/handlers.py",
+      "lines": 9,
+      "functions": 1,
+      "classes": 0,
+      "fan_out": 3,
+      "fan_in": 1,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.domain",
+      "path": "warehouse/domain/__init__.py",
+      "lines": 0,
+      "functions": 0,
+      "classes": 0,
+      "fan_out": 0,
+      "fan_in": 0,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.domain.models",
+      "path": "warehouse/domain/models.py",
+      "lines": 6,
+      "functions": 0,
+      "classes": 1,
+      "fan_out": 0,
+      "fan_in": 3,
+      "external_imports": [
+        "dataclasses"
+      ]
+    },
+    {
+      "module": "warehouse.domain.validation",
+      "path": "warehouse/domain/validation.py",
+      "lines": 4,
+      "functions": 1,
+      "classes": 0,
+      "fan_out": 1,
+      "fan_in": 1,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.main",
+      "path": "warehouse/main.py",
+      "lines": 4,
+      "functions": 1,
+      "classes": 0,
+      "fan_out": 1,
+      "fan_in": 0,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.services",
+      "path": "warehouse/services/__init__.py",
+      "lines": 0,
+      "functions": 0,
+      "classes": 0,
+      "fan_out": 0,
+      "fan_in": 0,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.services.analytics",
+      "path": "warehouse/services/analytics.py",
+      "lines": 5,
+      "functions": 1,
+      "classes": 0,
+      "fan_out": 1,
+      "fan_in": 1,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.services.ingestion",
+      "path": "warehouse/services/ingestion.py",
+      "lines": 8,
+      "functions": 1,
+      "classes": 0,
+      "fan_out": 3,
+      "fan_in": 1,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.services.reporting",
+      "path": "warehouse/services/reporting.py",
+      "lines": 5,
+      "functions": 1,
+      "classes": 0,
+      "fan_out": 2,
+      "fan_in": 1,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.storage",
+      "path": "warehouse/storage/__init__.py",
+      "lines": 0,
+      "functions": 0,
+      "classes": 0,
+      "fan_out": 0,
+      "fan_in": 0,
+      "external_imports": []
+    },
+    {
+      "module": "warehouse.storage.repository",
+      "path": "warehouse/storage/repository.py",
+      "lines": 9,
+      "functions": 3,
+      "classes": 1,
+      "fan_out": 1,
+      "fan_in": 4,
+      "external_imports": []
+    }
+  ],
+  "edges": [
+    {
+      "source": "warehouse.api.handlers",
+      "target": "warehouse.services.ingestion"
+    },
+    {
+      "source": "warehouse.api.handlers",
+      "target": "warehouse.services.reporting"
+    },
+    {
+      "source": "warehouse.api.handlers",
+      "target": "warehouse.storage.repository"
+    },
+    {
+      "source": "warehouse.domain.validation",
+      "target": "warehouse.domain.models"
+    },
+    {
+      "source": "warehouse.main",
+      "target": "warehouse.api.handlers"
+    },
+    {
+      "source": "warehouse.services.analytics",
+      "target": "warehouse.storage.repository"
+    },
+    {
+      "source": "warehouse.services.ingestion",
+      "target": "warehouse.domain.models"
+    },
+    {
+      "source": "warehouse.services.ingestion",
+      "target": "warehouse.domain.validation"
+    },
+    {
+      "source": "warehouse.services.ingestion",
+      "target": "warehouse.storage.repository"
+    },
+    {
+      "source": "warehouse.services.reporting",
+      "target": "warehouse.services.analytics"
+    },
+    {
+      "source": "warehouse.services.reporting",
+      "target": "warehouse.storage.repository"
+    },
+    {
+      "source": "warehouse.storage.repository",
+      "target": "warehouse.domain.models"
+    }
+  ],
+  "cycles": [],
+  "warnings": [],
+  "summary": {
+    "modules": 13,
+    "edges": 12,
+    "cyclic_components": 0,
+    "warnings": 0
+  },
+  "impact": {
+    "changed": "warehouse.domain.validation",
+    "affected": [
+      {
+        "module": "warehouse.services.ingestion",
+        "distance": 1
+      },
+      {
+        "module": "warehouse.api.handlers",
+        "distance": 2
+      },
+      {
+        "module": "warehouse.main",
+        "distance": 3
+      }
+    ]
+  },
+  "policy": {
+    "passed": true,
+    "violations": []
+  }
+}
